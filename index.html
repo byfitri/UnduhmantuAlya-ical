@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <!-- Pengaturan karakter standar agar semua huruf dan simbol tampil normal -->
+  <meta charset="UTF-8">
+  
+  <!-- Pengaturan tampilan responsif untuk HP (Android & iPhone) -->
+  <!-- maximum-scale=1.0 & user-scalable=no membantu mencegah auto-zoom saat klik input di iPhone -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  
+  <title>Undangan Pernikahan</title>
+
+  <!-- =====================================================================
+       BAGIAN CSS (UNTUK MENGATUR TATA LETAK & TAMPILAN DASAR)
+       ===================================================================== -->
+  <style>
+    /* Reset dasar agar jarak bawaan browser tidak mengganggu tata letak */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Mengaktifkan efek gulir (scroll) vertikal yang halus */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Pengaturan utama halaman & Background file lokal body.webp */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-image: url('body.webp'); /* File gambar lokal di folder yang sama */
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: #222222;
+      overflow-x: hidden; /* Mencegah layar bergeser ke samping */
+    }
+
+    /* Kerangka setiap halaman (Section) */
+    section {
+      position: relative;
+      width: 100%;
+      min-height: 100vh; /* Tinggi minimal 1 layar penuh HP/Laptop */
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    /* Mengatur khusus section Cover agar kotak tamu berada di bawah tengah */
+    #section-cover {
+      justify-content: flex-end; /* Memindahkan posisi kotak ke bawah */
+      padding-bottom: 92px;      /* Jarak aman agar tidak tertutup menu navigasi bawah */
+    }
+
+    /* =====================================================================
+       DESAIN AMPLOP KHUSUS KOLOM TAMU UNDANGAN DI SECTION COVER
+       ===================================================================== */
+    .amplop-undangan {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      margin: 0 auto;
+      padding-top: 28px; /* Ruang untuk tutup amplop atas */
+      perspective: 800px;
+    }
+
+    /* Badan utama amplop */
+    .amplop-badan {
+      position: relative;
+      background: linear-gradient(165deg, #f4f9ff 0%, #dcebfb 100%);
+      border: 1px solid #9ec3e6;
+      border-radius: 12px;
+      padding: 36px 20px 22px;
+      box-shadow: 0 12px 28px rgba(15, 45, 82, 0.2), inset 0 0 18px rgba(96, 154, 212, 0.16);
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    /* Garis tepi dekoratif tipis di dalam amplop seperti kartu surat */
+    .amplop-badan::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px dashed rgba(56, 112, 168, 0.45);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    /* Lipatan segitiga kiri & kanan bagian bawah amplop */
+    .amplop-lipatan-bawah {
+      position: relative;
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(56, 112, 168, 0.25);
+    }
+
+    /* Tutup amplop berbentuk segitiga di bagian atas */
+    .amplop-tutup {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 175px solid transparent;
+      border-right: 175px solid transparent;
+      border-top: 52px solid #c3def7;
+      filter: drop-shadow(0 3px 4px rgba(15, 45, 82, 0.14));
+      z-index: 3;
+      transition: transform 0.5s ease, opacity 0.4s ease;
+      transform-origin: top center;
+    }
+
+    /* Segel lilin / emblem kecil di tengah tutup amplop */
+    .amplop-segel {
+      position: absolute;
+      top: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #3b7ec2, #1c4c82);
+      border: 2px solid #eef6ff;
+      box-shadow: 0 3px 8px rgba(15, 45, 82, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+      color: #f4f9ff;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    /* Efek animasi saat tombol buka undangan ditekan */
+    .amplop-undangan.terbuka .amplop-tutup {
+      transform: translateX(-50%) rotateX(160deg);
+      opacity: 0.35;
+    }
+
+    .amplop-label-yth {
+      font-size: 12.5px;
+      letter-spacing: 0.4px;
+      color: #2f5885;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .amplop-nama-tamu {
+      font-size: 21px;
+      font-weight: 700;
+      color: #102a47;
+      margin-bottom: 14px;
+      padding: 4px 10px;
+      word-break: break-word;
+    }
+
+    .amplop-tombol {
+      background: linear-gradient(135deg, #2b6cb0 0%, #194778 100%);
+      color: #f7fbff;
+      border: 1px solid #13365c;
+      padding: 10px 22px;
+      font-size: 15px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(25, 71, 120, 0.32);
+      margin: 0;
+    }
+
+    .amplop-tombol:hover {
+      background: linear-gradient(135deg, #347ac4 0%, #1f548c 100%);
+    }
+
+    @media (max-width: 400px) {
+      .amplop-tutup {
+        border-left-width: 44vw;
+        border-right-width: 44vw;
+      }
+    }
+
+    /* Mengatur khusus section 5 (Countdown) agar naik ke atas sedikit, kecil, & transparan */
+    #section-countdown {
+      justify-content: flex-start; /* Memindahkan posisi kotak ke bagian atas */
+      padding-top: calc(16vh + 2cm); /* Diturunkan sekitar 1 cm lagi (total +2 cm) */
+    }
+    #section-countdown .konten {
+      max-width: 280px;                           /* Ukuran lebar kotak diperkecil */
+      padding: 10px 8px;                          /* Jarak dalam kotak lebih ringkas */
+      background-color: rgba(173, 216, 230, 0.42);/* Latar biru muda transparan */
+      backdrop-filter: blur(5px);                 /* Efek kaca buram halus */
+      border: 1px solid rgba(135, 206, 250, 0.7); /* Garis tepi biru muda lembut */
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    }
+    #section-countdown .countdown-grid {
+      gap: 6px;
+      margin: 0;
+    }
+    #section-countdown .countdown-item {
+      padding: 6px 4px;
+      min-width: 52px;
+      background-color: rgba(224, 244, 255, 0.72); /* Kotak angka biru muda transparan agar tulisan kontras */
+      border: 1px solid rgba(135, 206, 250, 0.85);
+      border-radius: 8px;
+    }
+    #section-countdown .countdown-angka {
+      font-size: 16px;
+      color: #0b2545; /* Biru gelap agar angka tetap sangat jelas terbaca */
+      text-shadow: 0 1px 1px rgba(255, 255, 255, 0.8);
+    }
+    #section-countdown .countdown-item span:last-child {
+      font-size: 10px;
+      font-weight: 600;
+      color: #13315c; /* Biru gelap untuk label Hari/Jam/Menit/Detik */
+    }
+    #section-countdown #status-acara {
+      font-size: 12px;
+      margin-top: 6px;
+      color: #0b2545;
+    }
+
+    /* Mengatur khusus section 6 (RSVP & Amplop Digital) agar transparan */
+    #section-rsvp .konten {
+      background-color: rgba(255, 255, 255, 0.35); /* Latar kotak utama transparan */
+      backdrop-filter: blur(4px);                  /* Efek blur lembut agar tulisan tetap terbaca */
+      border: 1px solid rgba(255, 255, 255, 0.65);
+    }
+    #section-rsvp h2,
+    #section-rsvp p,
+    #section-rsvp label,
+    #section-rsvp strong {
+      color: #111111;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85); /* Bayangan terang agar teks tajam di atas video */
+    }
+    #section-rsvp input,
+    #section-rsvp select,
+    #section-rsvp textarea {
+      background-color: rgba(255, 255, 255, 0.55); /* Kolom input semi-transparan */
+      border: 1px solid rgba(102, 102, 102, 0.7);
+      color: #111111;
+    }
+    #section-rsvp input::placeholder,
+    #section-rsvp textarea::placeholder {
+      color: #444444;
+    }
+    #section-rsvp .kartu-rekening {
+      background-color: rgba(255, 255, 255, 0.45); /* Kartu rekening transparan */
+      border: 1px dashed rgba(85, 85, 85, 0.8);
+    }
+    #section-rsvp button {
+      background-color: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(102, 102, 102, 0.8);
+    }
+    #section-rsvp button:hover {
+      background-color: rgba(255, 255, 255, 0.85);
+    }
+
+    /* Pengaturan Video Background untuk masing-masing section */
+    .bg-video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* Video memenuhi layar tanpa gepeng */
+      z-index: 0; /* Berada di lapisan paling belakang */
+    }
+
+    /* Pembungkus konten teks/tombol agar berada di depan video */
+    .konten {
+      position: relative;
+      z-index: 1; /* Berada di lapisan depan video */
+      width: 100%;
+      max-width: 480px; /* Lebar maksimal agar rapi seperti tampilan HP */
+      padding: 24px 20px;
+      background-color: rgba(255, 255, 255, 0.88); /* Latar semi-transparan netral agar tulisan terbaca */
+      backdrop-filter: blur(6px); /* Efek kaca buram halus */
+      border-radius: 16px;
+      border: 1px solid rgba(204, 204, 204, 0.8);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Pengaturan elemen teks & jarak dasar */
+    h1, h2, h3 {
+      margin-bottom: 12px;
+      color: #111111;
+    }
+    p {
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    /* Pengaturan tombol standar */
+    button {
+      padding: 12px 20px;
+      margin: 6px 0;
+      font-size: 16px; /* Ukuran minimal 16px mencegah auto-zoom di iOS */
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid #888888;
+      border-radius: 10px;
+      background-color: #f4f4f4;
+      color: #111111;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+    button:hover {
+      background-color: #eaeaea;
+    }
+    button:active {
+      background-color: #dddddd;
+      transform: scale(0.98);
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Kotak untuk Countdown (Hitung Mundur) */
+    .countdown-grid {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .countdown-item {
+      padding: 12px 10px;
+      border: 1px solid #cccccc;
+      border-radius: 10px;
+      min-width: 68px;
+      background-color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+    .countdown-angka {
+      display: block;
+      font-size: 22px;
+      font-weight: bold;
+      color: #111111;
+    }
+    .countdown-item span:last-child {
+      font-size: 12px;
+      color: #555555;
+    }
+
+    /* Pengaturan Form RSVP */
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      margin-top: 12px;
+    }
+    label {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: -4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 16px; /* Wajib >= 16px agar iPhone tidak zoom otomatis saat mengetik */
+      border: 1px solid #999999;
+      border-radius: 8px;
+      background-color: #ffffff;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #333333;
+    }
+
+    /* Kotak Amplop Digital / Rekening */
+    .kartu-rekening {
+      border: 1px dashed #888888;
+      padding: 14px;
+      margin-top: 12px;
+      border-radius: 10px;
+      background-color: #ffffff;
+    }
+
+    /* Tombol Musik Melayang (Pojok Kanan Atas) */
+    .tombol-musik {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 100;
+      padding: 8px 16px;
+      border-radius: 20px;
+      background-color: rgba(255, 255, 255, 0.92);
+      border: 1px solid #888888;
+      font-size: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Navigasi Bawah Tengah */
+    .navigasi-bawah {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%); /* Membuat posisi tepat di tengah bawah */
+      z-index: 100;
+      display: flex;
+      gap: 8px;
+      background-color: rgba(255, 255, 255, 0.95);
+      padding: 8px 14px;
+      border-radius: 30px;
+      border: 1px solid #999999;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    .navigasi-bawah a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      text-decoration: none;
+      border-radius: 50%;
+      border: 1px solid #cccccc;
+      background-color: #ffffff;
+      transition: background-color 0.2s;
+    }
+    .navigasi-bawah a:hover {
+      background-color: #f0f0f0;
+    }
+    .navigasi-bawah svg {
+      width: 20px;
+      height: 20px;
+      stroke: #222222;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Kotak notifikasi pengganti alert() bawaan browser */
+    #notifikasi-toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #222222;
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      z-index: 200;
+      display: none;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      text-align: center;
+      max-width: 90%;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       ELEMEN PENDUKUNG (MUSIK, NOTIFIKASI, & NAVIGASI BAWAH)
+       ===================================================================== -->
+  
+  <!-- Audio Musik Latar (Ganti 'musik.mp3' dengan nama file lagu lokal Anda) -->
+  <audio id="audio-latar" loop>
+    <source src="musik.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Tombol Play/Pause Musik -->
+  <button id="btn-musik" class="tombol-musik" onclick="toggleMusik()">Putar Musik</button>
+
+  <!-- Pesan Notifikasi Singkat (Pengganti alert) -->
+  <div id="notifikasi-toast"></div>
+
+  <!-- Navigasi Bawah Tengah menggunakan ikon SVG langsung agar selalu muncul -->
+  <nav class="navigasi-bawah" aria-label="Navigasi Halaman">
+    <!-- 1. Ikon Cover (Rumah) -->
+    <a href="#section-cover" title="Cover">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+    </a>
+    <!-- 2. Ikon Opening (Amplop Terbuka / Surat) -->
+    <a href="#section-opening" title="Opening">
+      <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+    </a>
+    <!-- 3. Ikon Pengantin (Hati) -->
+    <a href="#section-pengantin" title="Pengantin">
+      <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+    </a>
+    <!-- 4. Ikon Acara (Kalender) -->
+    <a href="#section-acara" title="Acara">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+    </a>
+    <!-- 5. Ikon Countdown (Jam) -->
+    <a href="#section-countdown" title="Countdown">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+    </a>
+    <!-- 6. Ikon RSVP & Hadiah (Kado / Pesan) -->
+    <a href="#section-rsvp" title="RSVP & Hadiah">
+      <svg viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>
+    </a>
+    <!-- 7. Ikon Penutup (Bintang / Doa) -->
+    <a href="#section-penutup" title="Penutup">
+      <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+    </a>
+  </nav>
+
+
+  <!-- =====================================================================
+       1. SECTION COVER
+       ===================================================================== -->
+  <section id="section-cover">
+    <!-- Video Background Lokal 1.mp4 -->
+    <video class="bg-video" autoplay loop muted playsinline>
+      <source src="1.mp4" type="video/mp4">
+    </video>
+
+    <!-- Desain Amplop untuk Kolom Tamu Undangan -->
+    <div id="amplop-cover" class="amplop-undangan" style="z-index: 1;">
+      <!-- Tutup amplop segitiga di bagian atas -->
+      <div class="amplop-tutup" aria-hidden="true"></div>
+      <!-- Segel emblem kecil di tengah tutup amplop -->
+      <div class="amplop-segel" aria-hidden="true">&#10084;</div>
+
+      <!-- Badan utama amplop -->
+      <div class="amplop-badan">
+        <p class="amplop-label-yth">Kepada Yth. Bapak/Ibu/Saudara/i:</p>
+
+        <!-- Nama tamu akan otomatis berubah sesuai link ?to=NamaTamu -->
+        <h2 id="nama-tamu" class="amplop-nama-tamu">Tamu Undangan</h2>
+
+        <div class="amplop-lipatan-bawah">
+          <!-- Tombol ini akan menggulir ke bawah dan otomatis memutar musik -->
+          <button type="button" class="amplop-tombol" onclick="bukaUndangan()">Buka Undangan</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- =====================================================================
+       2. SECTION OPENING (DIKOSONGKAN KARENA SUDAH ADA DI VIDEO 2.mp4)
+       ===================================================================== -->
+  <section id="section-opening">
+    <!-- Video Background Lokal 2.mp4 -->
+    <video class="bg-video" autoplay loop muted playsinline>
+      <source src="2.mp4" type="video/mp4">
+    </video>
+    <!-- Konten dikosongkan sesuai instruksi -->
+  </section>
+
+
+  <!-- =====================================================================
+       3. SECTION NAMA PENGANTIN (DIKOSONGKAN KARENA SUDAH ADA DI VIDEO 3.mp4)
+       ===================================================================== -->
+  <section id="section-pengantin">
+    <!-- Video Background Lokal 3.mp4 -->
+    <video class="bg-video" autoplay loop muted playsinline>
+      <source src="3.mp4" type="video/mp4">
+    </video>
+    <!-- Konten dikosongkan sesuai instruksi -->
+  </section>
+
+
+  <!-- =====================================================================
+       4. SECTION INFORMASI ACARA (DIKOSONGKAN KARENA SUDAH ADA DI VIDEO 4.mp4)
+       ===================================================================== -->
+  <section id="section-acara">
+    <!-- Video Background Lokal 4.mp4 -->
+    <video class="bg-video" autoplay loop muted playsinline>
+      <source src="4.mp4" type="video/mp4">
+    </video>
+    <!-- Konten dikosongkan sesuai instruksi -->
+  </section>
+
+
+  <!-- =====================================================================
+       5. SECTION COUNTDOWN ACARA (Selasa, 15 Desember 2026 pukul 19.00)
+       ===================================================================== -->
+  <section id="section-countdown">
+    <!-- Video Background Lokal 5.mp4 -->
+    <video class="bg-video" autoplay loop muted playsinline>
+      <source src="5.mp4" type="video/mp4">
+    </video>
+
+    <div class="konten">
+      <!-- Wadah angka hitung mundur (tetap tampil walau acara sudah lewat) -->
+      <div class="countdown-grid">
+        <div class="countdown-item">
+          <span id="cd-hari" class="countdown-angka">00</span>
+          <span>Hari</span>
+        </div>
+        <div class="countdown-item">
+          <span id="cd-jam" class="countdown-angka">00</span>
+          <span>Jam</span>
+        </div>
+        <div class="countdown-item">
+          <span id="cd-menit" class="countdown-angka">00</span>
+          <span>Menit</span>
+        </div>
+        <div class="countdown-item">
+          <span id="cd-detik" class="countdown-angka">00</span>
+          <span>Detik</span>
+        </div>
+      </div>
+
+      <!-- Teks status ini akan muncul jika waktu acara sudah lewat -->
+      <p id="status-acara" style="font-weight: bold; margin-bottom: 0;"></p>
+    </div>
+  </section>
+
+
+  <!-- =====================================================================
+       6. SECTION RSVP & AMPLOP DIGITAL (GIFT)
+       ===================================================================== -->
+  <section id="section-rsvp" style="padding-bottom: 90px;">
+    <!-- Video Background Lokal 6.mp4 -->
+    <video class="bg-video" autoplay loop muted playsinline>
+      <source src="6.mp4" type="video/mp4">
+    </video>
+
+    <div class="konten">
+      <h2>Konfirmasi Kehadiran (RSVP)</h2>
+      
+      <!-- Form RSVP siap pakai -->
+      <form id="form-rsvp">
+        <label for="input-nama">Nama Tamu:</label>
+        <input type="text" id="input-nama" name="nama" placeholder="Masukkan nama Anda" required>
+
+        <label for="input-kehadiran">Konfirmasi Kehadiran:</label>
+        <select id="input-kehadiran" name="kehadiran" required>
+          <option value="Hadir">Ya, Saya Akan Hadir</option>
+          <option value="Tidak Hadir">Maaf, Tidak Bisa Hadir</option>
+        </select>
+
+        <label for="input-ucapan">Ucapan &amp; Doa:</label>
+        <textarea id="input-ucapan" name="ucapan" rows="3" placeholder="Tulis ucapan untuk mempelai..." required></textarea>
+
+        <button type="submit" id="btn-kirim-rsvp">Kirim Konfirmasi</button>
+      </form>
+      <p id="pesan-rsvp" style="margin-top: 8px; font-size: 14px;"></p>
+
+      <hr style="margin: 20px 0; border: 0; border-top: 1px solid #cccccc;">
+
+      <!-- Bagian Amplop Digital / Hadiah -->
+      <h2>Amplop Digital</h2>
+      <p>Bagi yang ingin memberikan tanda kasih secara digital:</p>
+
+      <!-- Data 1: DANA -->
+      <div class="kartu-rekening">
+        <strong>DANA</strong>
+        <p style="margin: 4px 0; font-size: 18px; font-weight: bold;">085241546970</p>
+        <p style="margin-bottom: 8px; font-size: 14px;">a.n. Meilan Mahmud</p>
+        <button type="button" onclick="salinTeks('085241546970', 'Nomor DANA berhasil disalin!')">Salin Nomor DANA</button>
+      </div>
+
+      <!-- Data 2: Seabank -->
+      <div class="kartu-rekening">
+        <strong>Seabank</strong>
+        <p style="margin: 4px 0; font-size: 18px; font-weight: bold;">901196495191</p>
+        <button type="button" onclick="salinTeks('901196495191', 'Nomor Rekening Seabank berhasil disalin!')">Salin No. Rekening</button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- =====================================================================
+       7. SECTION PENUTUP (DIKOSONGKAN KARENA SUDAH ADA DI VIDEO 7.mp4)
+       ===================================================================== -->
+  <section id="section-penutup">
+    <!-- Video Background Lokal 7.mp4 -->
+    <video class="bg-video" autoplay loop muted playsinline>
+      <source src="7.mp4" type="video/mp4">
+    </video>
+    <!-- Konten dikosongkan agar video penutup 7.mp4 tampil penuh -->
+  </section>
+
+
+  <!-- =====================================================================
+       BAGIAN JAVASCRIPT (LOGIKA & FUNGSI INTERAKTIF)
+       ===================================================================== -->
+  <script>
+    // ---------------------------------------------------------------------
+    // 1. FUNGSI NOTIFIKASI SINGKAT (PENGGANTI ALERT)
+    // ---------------------------------------------------------------------
+    let timeoutNotifikasi;
+    function tampilkanNotifikasi(pesan) {
+      const toast = document.getElementById('notifikasi-toast');
+      toast.textContent = pesan;
+      toast.style.display = 'block';
+      
+      // Bersihkan timer sebelumnya jika ada notifikasi beruntun
+      clearTimeout(timeoutNotifikasi);
+      timeoutNotifikasi = setTimeout(() => {
+        toast.style.display = 'none';
+      }, 3000); // Hilang otomatis setelah 3 detik
+    }
+
+    // ---------------------------------------------------------------------
+    // 2. MENGAMBIL NAMA TAMU DARI URL (?to=NamaTamu)
+    // ---------------------------------------------------------------------
+    function aturNamaTamu() {
+      try {
+        // Membaca parameter di alamat URL browser
+        const parameterUrl = new URLSearchParams(window.location.search);
+        const namaDariUrl = parameterUrl.get('to');
+
+        if (namaDariUrl && namaDariUrl.trim() !== '') {
+          // Menampilkan nama tamu di Cover
+          document.getElementById('nama-tamu').textContent = namaDariUrl;
+          // Otomatis mengisi kolom nama di form RSVP agar tamu tidak perlu mengetik ulang
+          document.getElementById('input-nama').value = namaDariUrl;
+        }
+      } catch (err) {
+        console.error('Gagal membaca parameter URL:', err);
+      }
+    }
+    // Jalankan fungsi saat halaman dibuka
+    aturNamaTamu();
+
+    // ---------------------------------------------------------------------
+    // 3. KONTROL MUSIK & TOMBOL BUKA UNDANGAN
+    // ---------------------------------------------------------------------
+    const audioLatar = document.getElementById('audio-latar');
+    const btnMusik = document.getElementById('btn-musik');
+    let sedangMemutar = false;
+
+    function toggleMusik() {
+      if (sedangMemutar) {
+        audioLatar.pause();
+        btnMusik.textContent = 'Putar Musik';
+        sedangMemutar = false;
+      } else {
+        audioLatar.play().then(() => {
+          btnMusik.textContent = 'Jeda Musik';
+          sedangMemutar = true;
+        }).catch(() => {
+          tampilkanNotifikasi('File musik.mp3 belum ditemukan atau diblokir browser.');
+        });
+      }
+    }
+
+    function bukaUndangan() {
+      // Beri efek tutup amplop terbuka sebelum bergulir
+      const amplop = document.getElementById('amplop-cover');
+      if (amplop) {
+        amplop.classList.add('terbuka');
+      }
+
+      // Putar musik jika belum menyala
+      if (!sedangMemutar) {
+        toggleMusik();
+      }
+
+      // Pindah halus ke section berikutnya (Opening) setelah jeda singkat animasi amplop
+      setTimeout(() => {
+        document.getElementById('section-opening').scrollIntoView({ behavior: 'smooth' });
+      }, 280);
+    }
+
+    // ---------------------------------------------------------------------
+    // 4. COUNTDOWN ACARA (Selasa, 15 Desember 2026 pukul 19.00)
+    // ---------------------------------------------------------------------
+    // Format tanggal: Tahun-Bulan-Tanggal T Jam:Menit:Detik
+    const waktuAcara = new Date('2026-12-15T19:00:00').getTime();
+
+    function perbaruiCountdown() {
+      const sekarang = new Date().getTime();
+      const selisih = waktuAcara - sekarang;
+
+      const elHari = document.getElementById('cd-hari');
+      const elJam = document.getElementById('cd-jam');
+      const elMenit = document.getElementById('cd-menit');
+      const elDetik = document.getElementById('cd-detik');
+      const elStatus = document.getElementById('status-acara');
+
+      // Jika acara sudah lewat (selisih kurang dari atau sama dengan 0)
+      if (selisih <= 0) {
+        // Kotak angka tetap tampil dengan nilai 00
+        elHari.textContent = '00';
+        elJam.textContent = '00';
+        elMenit.textContent = '00';
+        elDetik.textContent = '00';
+        // Tampilkan keterangan acara selesai
+        elStatus.textContent = 'Acara telah selesai';
+        return;
+      }
+
+      // Perhitungan matematika waktu
+      const hari = Math.floor(selisih / (1000 * 60 * 60 * 24));
+      const jam = Math.floor((selisih % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const menit = Math.floor((selisih % (1000 * 60 * 60)) / (1000 * 60));
+      const detik = Math.floor((selisih % (1000 * 60)) / 1000);
+
+      // Menampilkan angka dengan format 2 digit (misal: 05)
+      elHari.textContent = String(hari).padStart(2, '0');
+      elJam.textContent = String(jam).padStart(2, '0');
+      elMenit.textContent = String(menit).padStart(2, '0');
+      elDetik.textContent = String(detik).padStart(2, '0');
+    }
+
+    // Jalankan hitungan mundur setiap 1 detik (1000 milidetik)
+    setInterval(perbaruiCountdown, 1000);
+    perbaruiCountdown(); // Panggil langsung agar tidak menunggu 1 detik pertama
+
+    // ---------------------------------------------------------------------
+    // 5. SALIN NOMOR REKENING / DANA
+    // ---------------------------------------------------------------------
+    function salinTeks(teks, pesanSukses) {
+      // Menggunakan Clipboard API modern dengan fallback ke execCommand
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(teks).then(() => {
+          tampilkanNotifikasi(pesanSukses);
+        }).catch(() => {
+          salinFallback(teks, pesanSukses);
+        });
+      } else {
+        salinFallback(teks, pesanSukses);
+      }
+    }
+
+    function salinFallback(teks, pesanSukses) {
+      try {
+        const inputSementara = document.createElement('input');
+        inputSementara.value = teks;
+        document.body.appendChild(inputSementara);
+        inputSementara.select();
+        inputSementara.setSelectionRange(0, 99999); // Khusus untuk perangkat mobile
+        document.execCommand('copy');
+        document.body.removeChild(inputSementara);
+        tampilkanNotifikasi(pesanSukses);
+      } catch (err) {
+        tampilkanNotifikasi('Gagal menyalin teks.');
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // 6. KONEKSI FORM RSVP KE GOOGLE APPS SCRIPT & SPREADSHEET
+    // ---------------------------------------------------------------------
+    /*
+      PANDUAN SINGKAT GOOGLE SPREADSHEET & APPS SCRIPT:
+      1. Buat Google Spreadsheet baru. Buat header di baris 1:
+         Kolom A: Timestamp | Kolom B: Nama | Kolom C: Kehadiran | Kolom D: Ucapan
+      2. Klik menu: Ekstensi (Extensions) -> Apps Script.
+      3. Hapus kode lama, lalu tempel kode berikut di Apps Script:
+
+         function doPost(e) {
+           var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+           var nama = e.parameter.nama;
+           var kehadiran = e.parameter.kehadiran;
+           var ucapan = e.parameter.ucapan;
+           sheet.appendRow([new Date(), nama, kehadiran, ucapan]);
+           return ContentService.createTextOutput("Sukses").setMimeType(ContentService.MimeType.TEXT);
+         }
+
+      4. Klik "Terapkan" (Deploy) -> "Deployment baru" (New deployment).
+      5. Pilih jenis: "Aplikasi Web" (Web app).
+         - Jalankan sebagai: Saya (Me)
+         - Yang memiliki akses: Siapa saja (Anyone)
+      6. Klik Terapkan, salin URL Web App yang muncul, lalu tempel di variabel SCRIPT_URL di bawah ini!
+    */
+
+    const SCRIPT_URL = 'TEMPEL_URL_GOOGLE_APPS_SCRIPT_ANDA_DI_SINI';
+    const formRsvp = document.getElementById('form-rsvp');
+    const btnKirim = document.getElementById('btn-kirim-rsvp');
+    const pesanRsvp = document.getElementById('pesan-rsvp');
+
+    formRsvp.addEventListener('submit', function(e) {
+      e.preventDefault(); // Mencegah halaman reload saat tombol kirim ditekan
+
+      // Cek apakah URL Apps Script sudah diisi
+      if (SCRIPT_URL === 'TEMPEL_URL_GOOGLE_APPS_SCRIPT_ANDA_DI_SINI') {
+        tampilkanNotifikasi('Simulasi berhasil! (Isi SCRIPT_URL untuk simpan ke Spreadsheet)');
+        pesanRsvp.textContent = 'Terima kasih, konfirmasi Anda tercatat (Mode Simulasi).';
+        formRsvp.reset();
+        return;
+      }
+
+      btnKirim.disabled = true;
+      btnKirim.textContent = 'Mengirim...';
+
+      // Mengambil data dari form
+      const formData = new FormData(formRsvp);
+
+      // Mengirim data ke Google Apps Script
+      fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => {
+        tampilkanNotifikasi('Konfirmasi kehadiran berhasil terkirim!');
+        pesanRsvp.textContent = 'Terima kasih atas konfirmasi dan doa restu Anda.';
+        formRsvp.reset();
+      })
+      .catch(error => {
+        tampilkanNotifikasi('Gagal mengirim data. Periksa koneksi internet Anda.');
+        pesanRsvp.textContent = 'Terjadi kesalahan saat mengirim.';
+      })
+      .finally(() => {
+        btnKirim.disabled = false;
+        btnKirim.textContent = 'Kirim Konfirmasi';
+      });
+    });
+  </script>
+
+</body>
+</html>
+```
